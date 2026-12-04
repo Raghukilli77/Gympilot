@@ -1,6 +1,11 @@
 // GymPilot Agentic AI Copilot - Full Gym Owner Operations & WhatsApp Dispatcher
-(function () {
+(async function () {
     if (document.getElementById('gpChatbotFab')) return;
+
+    // Only mount PilotAI when the owner is logged in
+    if (typeof window.supabaseClient === 'undefined') return;
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    if (!session) return;
 
     const fab = document.createElement('button');
     fab.id = 'gpChatbotFab';
