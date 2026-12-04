@@ -163,7 +163,10 @@ body {
 }
 
 /* Normal Scrollable Heights */
-.members-section,
+.members-section {
+  overflow: visible;
+}
+
 .payments-section {
   max-height: 520px;
   overflow-y: auto;
