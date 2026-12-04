@@ -7,6 +7,37 @@
     const { data: { session } } = await window.supabaseClient.auth.getSession();
     if (!session) return;
 
+    // --- CUSTOMIZED BACK BUTTON (Sub-pages) ---
+    const page = window.location.pathname.split('/').pop().toLowerCase();
+    if (page && page !== 'dashboard.html' && page !== 'index.html' && !document.querySelector('.gp-back-btn')) {
+        const backBtn = document.createElement('button');
+        backBtn.className = 'gp-back-btn';
+        backBtn.innerHTML = '← Dashboard';
+        backBtn.addEventListener('click', () => {
+            if (window.history.length > 1) window.history.back();
+            else window.location.href = 'dashboard.html';
+        });
+        document.body.appendChild(backBtn);
+    }
+
+    // --- UNIQUE & SIMPLE POPUP LOADER ---
+    const loader = document.createElement('div');
+    loader.className = 'gp-loader-overlay';
+    loader.innerHTML = `<div class="gp-loader-card"><div class="gp-loader-ring"></div><span>LOADING...</span></div>`;
+    document.body.appendChild(loader);
+
+    window.showGymLoader = () => loader.classList.add('active');
+    window.hideGymLoader = () => loader.classList.remove('active');
+
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (href && !href.startsWith('#') && !href.startsWith('http') && link.target !== '_blank') {
+            window.showGymLoader();
+        }
+    });
+
     const fab = document.createElement('button');
     fab.id = 'gpChatbotFab';
     fab.className = 'gp-chatbot-fab';
