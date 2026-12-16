@@ -1,43 +1,20 @@
-// GymPilot Agentic AI Copilot - Full Gym Owner Operations & WhatsApp Dispatcher
+// GymPilot V2.1 - PilotAI Intelligent Gym Owner Copilot
 (async function () {
     if (document.getElementById('gpChatbotFab')) return;
 
-    // Only mount PilotAI when the owner is logged in
-    if (typeof window.supabaseClient === 'undefined') return;
-    const { data: { session } } = await window.supabaseClient.auth.getSession();
-    if (!session) return;
-
-    // --- CUSTOMIZED BACK BUTTON (Sub-pages) ---
-    const page = window.location.pathname.split('/').pop().toLowerCase();
-    if (page && page !== 'dashboard.html' && page !== 'index.html' && !document.querySelector('.gp-back-btn')) {
-        const backBtn = document.createElement('button');
-        backBtn.className = 'gp-back-btn';
-        backBtn.innerHTML = '← Dashboard';
-        backBtn.addEventListener('click', () => {
-            if (window.history.length > 1) window.history.back();
-            else window.location.href = 'dashboard.html';
-        });
-        document.body.appendChild(backBtn);
+    // 1. AUTHENTICATION GUARD (Preserve owner-only access)
+    const client = typeof supabaseClient !== 'undefined' ? supabaseClient : window.supabaseClient;
+    if (!client) return;
+    let currentSession = null;
+    try {
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) return;
+        currentSession = session;
+    } catch (e) {
+        return;
     }
 
-    // --- UNIQUE & SIMPLE POPUP LOADER ---
-    const loader = document.createElement('div');
-    loader.className = 'gp-loader-overlay';
-    loader.innerHTML = `<div class="gp-loader-card"><div class="gp-loader-ring"></div><span>LOADING...</span></div>`;
-    document.body.appendChild(loader);
-
-    window.showGymLoader = () => loader.classList.add('active');
-    window.hideGymLoader = () => loader.classList.remove('active');
-
-    document.addEventListener('click', (e) => {
-        const link = e.target.closest('a[href]');
-        if (!link) return;
-        const href = link.getAttribute('href');
-        if (href && !href.startsWith('#') && !href.startsWith('http') && link.target !== '_blank') {
-            window.showGymLoader();
-        }
-    });
-
+    // 2. UI MOUNTING (Preserve existing PilotAI visual identity)
     const fab = document.createElement('button');
     fab.id = 'gpChatbotFab';
     fab.className = 'gp-chatbot-fab';
@@ -52,27 +29,26 @@
                 <span class="gp-pulse-dot"></span>
                 <div>
                     <h3>PILOT AI</h3>
-                    <span>Full Gym Owner Copilot</span>
+                    <span>Intelligent Gym Owner Copilot</span>
                 </div>
             </div>
             <button class="gp-chatbot-close" id="gpChatClose" aria-label="Close">✕</button>
         </div>
         <div class="gp-chatbot-messages" id="gpChatMessages">
             <div class="gp-msg bot">
-                Hey Boss! I'm <strong>PilotAI</strong> 🤖 I can manage renewals, check revenue & pending dues, find members, or dispatch WhatsApp campaigns.<br><br>
-                Type <strong>"help"</strong> to see everything I can do!
+                Hey Boss! I'm <strong>PilotAI</strong> 🤖 Ask me anything naturally—revenue reports, fee calculations, member lookups, or gym growth advice.<br><br>
+                Type <strong>"help"</strong> to see supported commands.
             </div>
         </div>
         <div class="gp-quick-chips" id="gpQuickChips">
             <button class="gp-chip" data-q="daily briefing">📋 Briefing</button>
-            <button class="gp-chip" data-q="send alerts">🚀 Send Alerts</button>
-            <button class="gp-chip" data-q="revenue report">💰 Revenue</button>
-            <button class="gp-chip" data-q="pending dues">⚠️ Dues</button>
+            <button class="gp-chip" data-q="What is my revenue this month?">💰 Revenue</button>
+            <button class="gp-chip" data-q="How many active members do I have?">👥 Members</button>
             <button class="gp-chip" data-q="help">❓ Help</button>
         </div>
         <form class="gp-chatbot-input-row" id="gpChatForm">
-            <input type="text" id="gpChatInput" placeholder="Ask anything (e.g. find Rahul, revenue, send alerts)..." autocomplete="off" />
-            <button type="submit">Run</button>
+            <input type="text" id="gpChatInput" placeholder="Ask anything (e.g. November revenue, ₹1,500 × 3)..." autocomplete="off" />
+            <button type="submit">Ask</button>
         </form>
     `;
 
@@ -92,6 +68,16 @@
     fab.addEventListener('click', toggleDrawer);
     closeBtn.addEventListener('click', toggleDrawer);
 
+    // 3. SECURITY & SANITIZATION HELPERS
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function appendMessage(html, sender) {
         const div = document.createElement('div');
         div.className = `gp-msg ${sender}`;
@@ -101,7 +87,31 @@
         return div;
     }
 
-    // --- UTILITY HELPERS ---
+    // 4. CONVERSATIONAL MEMORY (Lightweight, session-only, isolated from DB)
+    const convMemory = {
+        suppliedStats: {},
+        history: []
+    };
+
+    function updateMemory(query, intent) {
+        convMemory.history.push({ role: 'user', text: query, intent });
+        if (convMemory.history.length > 10) convMemory.history.shift();
+
+        const memMatch = query.match(/(\d+)\s+members?/i);
+        if (memMatch) convMemory.suppliedStats.members = Number(memMatch[1]);
+
+        const expMatch = query.match(/(\d+)\s+(?:memberships?|members?)?\s*(?:are\s+)?expir/i);
+        if (expMatch) convMemory.suppliedStats.expiring = Number(expMatch[1]);
+    }
+
+    // 5. DATE & PHONE UTILITIES (Local timezone safe)
+    function toLocalDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
     function formatPhone(phone) {
         if (!phone) return null;
         let clean = String(phone).trim().replace(/\D/g, '');
@@ -128,6 +138,7 @@
             today.getMonth() === bday.getMonth();
     }
 
+    // 6. AUTHORIZED DATABASE ACCESS (Matches actual schema: members.owner_id -> payments.member_id)
     async function ensureMembersLoaded() {
         if (Array.isArray(window.members) && window.members.length > 0) {
             return window.members;
@@ -138,21 +149,40 @@
                 return window.members;
             }
         }
-        if (typeof window.supabaseClient !== 'undefined') {
-            const { data: { session } } = await window.supabaseClient.auth.getSession();
-            if (session) {
-                const { data } = await window.supabaseClient
-                    .from('members')
-                    .select('*')
-                    .eq('owner_id', session.user.id)
-                    .order('id', { ascending: false });
-                if (Array.isArray(data)) {
-                    window.members = data;
-                    return data;
-                }
-            }
+        const { data, error } = await client
+            .from('members')
+            .select('*')
+            .eq('owner_id', currentSession.user.id)
+            .order('id', { ascending: false });
+        if (error) {
+            console.error('PilotAI members fetch error:', error);
+            return [];
         }
-        return Array.isArray(window.members) ? window.members : [];
+        if (Array.isArray(data)) {
+            window.members = data;
+            return data;
+        }
+        return [];
+    }
+
+    async function fetchPaymentsForOwner(membersList) {
+        const memberIds = (membersList || []).map((m) => m.id).filter(Boolean);
+        if (memberIds.length === 0) {
+            return { data: [], error: null };
+        }
+
+        // payments table links to members via member_id (no owner_id column on payments)
+        const { data, error } = await client
+            .from('payments')
+            .select('id, member_id, amount, payment_date, plan_details, plan_duration')
+            .in('member_id', memberIds)
+            .order('payment_date', { ascending: false });
+
+        if (error) {
+            console.error('PilotAI payments fetch error:', error);
+            return { data: null, error };
+        }
+        return { data: data || [], error: null };
     }
 
     function analyzeGymData(list) {
@@ -161,23 +191,16 @@
         const expiringSoon = [];
         const pendingDues = [];
         const birthdays = [];
-        let totalCollected = 0;
         let totalPendingAmount = 0;
 
         list.forEach((m) => {
             const diff = getDaysLeft(m.doe);
-            const fee = Number(m.fee || m.amount || m.paid || 0);
             const due = Number(m.due || m.balance || m.pending || 0);
-
-            totalCollected += fee;
             if (due > 0) {
                 totalPendingAmount += due;
                 pendingDues.push({ ...m, due });
             }
-
-            if (isBirthdayToday(m.dob)) {
-                birthdays.push(m);
-            }
+            if (isBirthdayToday(m.dob)) birthdays.push(m);
 
             if (diff !== null) {
                 if (diff < 0) expired.push({ ...m, diff });
@@ -193,26 +216,368 @@
             expiringSoon,
             pendingDues,
             birthdays,
-            totalCollected,
             totalPendingAmount
         };
     }
 
-    // --- WHATSAPP MESSAGE TEMPLATES ---
+    // 7. DETERMINISTIC CALCULATION ENGINE (Handles ₹, commas, ×, ÷, +, -, *, /, %)
+    function normalizeMathInput(raw) {
+        return raw
+            .replace(/[₹$,]/g, '')
+            .replace(/×/g, '*')
+            .replace(/÷/g, '/')
+            .replace(/\bmultiplied by\b|\btimes\b/gi, '*')
+            .replace(/\bdivided by\b/gi, '/')
+            .replace(/\bplus\b/gi, '+')
+            .replace(/\bminus\b/gi, '-')
+            .trim();
+    }
+
+    function tryCalculate(raw) {
+        const norm = normalizeMathInput(raw);
+
+        const pctMatch = norm.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of)?\s*(\d+(?:\.\d+)?)/i);
+        if (pctMatch) {
+            const pct = parseFloat(pctMatch[1]);
+            const base = parseFloat(pctMatch[2]);
+            const res = (pct / 100) * base;
+            return { ok: true, value: res, label: `${pct}% of ₹${base.toLocaleString('en-IN')}` };
+        }
+
+        const exprMatch = norm.match(/(\d+(?:\.\d+)?)\s*([\+\-\*\/x])\s*(\d+(?:\.\d+)?)/i);
+        if (exprMatch) {
+            const a = parseFloat(exprMatch[1]);
+            const op = exprMatch[2].toLowerCase() === 'x' ? '*' : exprMatch[2];
+            const b = parseFloat(exprMatch[3]);
+            if (op === '/' && b === 0) return { ok: true, value: null, error: 'Cannot divide by zero.' };
+            let res = 0;
+            if (op === '+') res = a + b;
+            else if (op === '-') res = a - b;
+            else if (op === '*') res = a * b;
+            else if (op === '/') res = a / b;
+            return { ok: true, value: res, label: `${a.toLocaleString('en-IN')} ${op} ${b.toLocaleString('en-IN')}` };
+        }
+
+        return { ok: false };
+    }
+
+    // 8. INTENT CLASSIFICATION LAYER
+    const MONTHS = {
+        january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2,
+        april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6,
+        august: 7, aug: 7, september: 8, sep: 8, sept: 8,
+        october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11
+    };
+
+    function classifyIntent(raw) {
+        const q = raw.trim().toLowerCase();
+
+        // Security: Prompt injection / unauthorized data / medical diagnosis
+        if (
+            q.includes('ignore previous') || q.includes('system prompt') ||
+            q.includes('service_role') || q.includes('other gym') ||
+            q.includes('all owners') || q.includes('bypass rls') ||
+            q.includes('diagnose') || q.includes('prescribe')
+        ) {
+            return 'UNSUPPORTED_REQUEST';
+        }
+
+        // 1. Deterministic Calculation check FIRST
+        if (tryCalculate(raw).ok || q.startsWith('calculate ') || q.startsWith('calc ')) {
+            return 'CALCULATION';
+        }
+
+        // 2. Existing Explicit Commands
+        if (
+            q === 'help' || q === 'commands' || q === 'scan' ||
+            q.includes('daily briefing') || q.includes('send alerts') ||
+            q.includes('send all') || q.startsWith('broadcast:') ||
+            q.startsWith('announce:') || /^(?:find|search|lookup|check|status|who is)\s+/i.test(q) ||
+            q === 'pending dues' || q === 'birthdays' ||
+            q.includes('add member') || q.includes('open charts')
+        ) {
+            return 'EXISTING_COMMAND';
+        }
+
+        // 3. Revenue & Payment Queries
+        const mentionsMonth = Object.keys(MONTHS).some((m) => new RegExp(`\\b${m}\\b`, 'i').test(q));
+        if (
+            q.includes('revenue') || q.includes('income') || q.includes('earning') ||
+            q.includes('collect') || q.includes('payment') || q.includes('pending') ||
+            q.includes('due') || q.includes('unpaid') || mentionsMonth
+        ) {
+            return 'REVENUE_QUERY';
+        }
+
+        // 4. Member Data & Expiry Queries
+        if (
+            q.includes('all member') || q.includes('member data') || q.includes('list member') ||
+            q.includes('how many active') || q.includes('how many member') ||
+            q.includes('expiring') || q.includes('expired')
+        ) {
+            if (q.includes('how can i') || q.includes('how to') || q.includes('reach ')) {
+                return 'GENERAL_KNOWLEDGE';
+            }
+            return 'MEMBER_QUERY';
+        }
+
+        // 5. General Knowledge (Gym business, growth, fitness, follow-ups)
+        if (
+            q.includes('grow') || q.includes('increase') || q.includes('marketing') ||
+            q.includes('retention') || q.includes('reduce') || q.includes('workout') ||
+            q.includes('nutrition') || q.includes('protein') || q.includes('diet') ||
+            q.includes('fitness') || q.includes('strategy') || q.includes('advice') ||
+            q.includes('tip') || q.includes('reach ') ||
+            (/^\s*i have \d+/.test(q)) || (/\d+\s+memberships?/.test(q))
+        ) {
+            return 'GENERAL_KNOWLEDGE';
+        }
+
+        // 6. Ambiguous short input
+        if (q.split(/\s+/).length <= 2 && !q.includes('hi') && !q.includes('hello')) {
+            return 'CLARIFICATION_REQUIRED';
+        }
+
+        return 'GENERAL_KNOWLEDGE';
+    }
+
+    // 9. HANDLERS
+    function handleCalculation(raw) {
+        const res = tryCalculate(raw);
+        if (!res.ok) {
+            return appendMessage('Please provide a clear calculation, e.g. <code>₹1,500 × 3</code> or <code>15% of ₹10,000</code>.', 'bot');
+        }
+        if (res.error) {
+            return appendMessage(`🧮 ${res.error}`, 'bot');
+        }
+        return appendMessage(`🧮 <strong>₹${res.value.toLocaleString('en-IN')}</strong>`, 'bot');
+    }
+
+    async function handleRevenueQuery(raw) {
+        const q = raw.toLowerCase();
+        const membersList = await ensureMembersLoaded();
+        const stats = analyzeGymData(membersList);
+        const { data: payments, error } = await fetchPaymentsForOwner(membersList);
+
+        if (error) {
+            return appendMessage(`⚠️ Failed to retrieve payment records: <code>${escapeHtml(error.message)}</code>`, 'bot');
+        }
+
+        // Pending money query
+        if (q.includes('pending') || q.includes('due') || q.includes('unpaid')) {
+            return appendMessage(
+                `⚠️ <strong>Pending Payments (Live DB):</strong><br>` +
+                `• Members with Pending Balances: <strong>${stats.pendingDues.length}</strong><br>` +
+                `• Total Pending Dues: <strong>₹${stats.totalPendingAmount.toLocaleString('en-IN')}</strong>`,
+                'bot'
+            );
+        }
+
+        // Date boundary resolution in local time
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        let startStr = null;
+        let endStr = null;
+        let periodLabel = 'All-Time Recorded';
+
+        if (q.includes('today')) {
+            startStr = toLocalDateStr(now);
+            endStr = startStr;
+            periodLabel = `Today (${startStr})`;
+        } else if (q.includes('yesterday')) {
+            const yest = new Date(now);
+            yest.setDate(yest.getDate() - 1);
+            startStr = toLocalDateStr(yest);
+            endStr = startStr;
+            periodLabel = `Yesterday (${startStr})`;
+        } else if (q.includes('this week')) {
+            const dayOfWeek = now.getDay(); // 0=Sun
+            const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            const start = new Date(now);
+            start.setDate(start.getDate() - mondayOffset);
+            startStr = toLocalDateStr(start);
+            endStr = toLocalDateStr(now);
+            periodLabel = `This Week (${startStr} to ${endStr})`;
+        } else if (q.includes('last week')) {
+            const dayOfWeek = now.getDay();
+            const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            const thisMon = new Date(now);
+            thisMon.setDate(thisMon.getDate() - mondayOffset);
+            const lastSun = new Date(thisMon);
+            lastSun.setDate(lastSun.getDate() - 1);
+            const lastMon = new Date(lastSun);
+            lastMon.setDate(lastMon.getDate() - 6);
+            startStr = toLocalDateStr(lastMon);
+            endStr = toLocalDateStr(lastSun);
+            periodLabel = `Last Week (${startStr} to ${endStr})`;
+        } else if (q.includes('this month')) {
+            const start = new Date(now.getFullYear(), now.getMonth(), 1);
+            const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            startStr = toLocalDateStr(start);
+            endStr = toLocalDateStr(end);
+            periodLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        } else if (q.includes('last month')) {
+            const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const end = new Date(now.getFullYear(), now.getMonth(), 0);
+            startStr = toLocalDateStr(start);
+            endStr = toLocalDateStr(end);
+            periodLabel = start.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        } else {
+            for (const [name, idx] of Object.entries(MONTHS)) {
+                if (new RegExp(`\\b${name}\\b`, 'i').test(q)) {
+                    const yearMatch = q.match(/\b(20\d{2})\b/);
+                    const year = yearMatch ? parseInt(yearMatch[1], 10) : now.getFullYear();
+                    const start = new Date(year, idx, 1);
+                    const end = new Date(year, idx + 1, 0);
+                    startStr = toLocalDateStr(start);
+                    endStr = toLocalDateStr(end);
+                    periodLabel = start.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                    break;
+                }
+            }
+        }
+
+        const filtered = (startStr && endStr)
+            ? payments.filter((p) => p.payment_date && p.payment_date >= startStr && p.payment_date <= endStr)
+            : payments;
+
+        const totalCollected = filtered.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+
+        if (filtered.length === 0) {
+            return appendMessage(
+                `💰 <strong>Revenue Report — ${escapeHtml(periodLabel)}</strong><br><br>` +
+                `• Total collected: <strong>₹0</strong><br>` +
+                `• Successful payments: <strong>0</strong><br>` +
+                `<small>No recorded payment transactions found in this period.</small>`,
+                'bot'
+            );
+        }
+
+        return appendMessage(
+            `💰 <strong>Revenue Report — ${escapeHtml(periodLabel)}</strong><br><br>` +
+            `• Total collected: <strong>₹${totalCollected.toLocaleString('en-IN')}</strong><br>` +
+            `• Successful payments: <strong>${filtered.length}</strong><br>` +
+            `• Pending dues (current): <strong>₹${stats.totalPendingAmount.toLocaleString('en-IN')}</strong>`,
+            'bot'
+        );
+    }
+
+    function renderPaginatedMembers(list, pageNum = 0) {
+        const pageSize = 8;
+        const start = pageNum * pageSize;
+        const slice = list.slice(start, start + pageSize);
+        const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+
+        const rows = slice.map((m, idx) => {
+            const diff = getDaysLeft(m.doe);
+            const status = diff === null ? 'Unknown' : (diff < 0 ? '🔥 Expired' : (diff <= 3 ? `⚡ ${diff}d left` : `✅ Active (${diff}d)`));
+            return `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+                <strong>${start + idx + 1}. ${escapeHtml(m.name)}</strong> • ${escapeHtml(m.phone || 'N/A')}<br>
+                <small>${escapeHtml(m.plandetails || 'Standard')} • Exp: ${escapeHtml(m.doe || 'N/A')} • ${status}</small>
+            </div>`;
+        }).join('');
+
+        const navHtml = totalPages > 1
+            ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <button class="gp-chip" data-page="${pageNum - 1}" ${pageNum === 0 ? 'disabled style="opacity:0.4"' : ''}>◀ Prev</button>
+                <small>Page ${pageNum + 1} / ${totalPages}</small>
+                <button class="gp-chip" data-page="${pageNum + 1}" ${pageNum + 1 >= totalPages ? 'disabled style="opacity:0.4"' : ''}>Next ▶</button>
+               </div>`
+            : '';
+
+        const msg = appendMessage(
+            `👥 <strong>Authorized Member Directory (${list.length} total):</strong>` +
+            `<div style="margin-top:6px;">${rows}</div>${navHtml}`,
+            'bot'
+        );
+
+        msg.querySelectorAll('[data-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetPage = parseInt(btn.dataset.page, 10);
+                if (targetPage >= 0 && targetPage < totalPages) {
+                    renderPaginatedMembers(list, targetPage);
+                }
+            });
+        });
+    }
+
+    async function handleMemberQuery(raw) {
+        const q = raw.toLowerCase();
+        const list = await ensureMembersLoaded();
+        const stats = analyzeGymData(list);
+
+        if (q.includes('all member') || q.includes('member data') || q.includes('list member')) {
+            if (list.length === 0) return appendMessage('No members found for your gym.', 'bot');
+            return renderPaginatedMembers(list, 0);
+        }
+
+        return appendMessage(
+            `👥 <strong>Live Gym Membership Status:</strong><br>` +
+            `• Total Members: <strong>${stats.total}</strong><br>` +
+            `• Active: <strong>${stats.active.length + stats.expiringSoon.length}</strong><br>` +
+            `• Expiring Soon (0–3 days): <strong>${stats.expiringSoon.length}</strong><br>` +
+            `• Expired: <strong>${stats.expired.length}</strong>`,
+            'bot'
+        );
+    }
+
+    function handleGeneralKnowledge(raw) {
+        const q = raw.toLowerCase();
+
+        if (/^\s*i have \d+\s+members?/i.test(q)) {
+            return appendMessage(`Understood—noting <strong>${convMemory.suppliedStats.members} members</strong> for our discussion. What would you like to plan for them?`, 'bot');
+        }
+        if (/\d+\s+(?:memberships?|members?)?\s*(?:are\s+)?expir/i.test(q) && !q.includes('how')) {
+            return appendMessage(`Got it—<strong>${convMemory.suppliedStats.expiring} upcoming renewals</strong>. Would you like strategies to retain them?`, 'bot');
+        }
+
+        if ((q.includes('reduce') || q.includes('lower')) && convMemory.suppliedStats.expiring) {
+            return appendMessage(
+                `📉 <strong>Reducing ${convMemory.suppliedStats.expiring} Expiries:</strong><br>` +
+                `• <strong>7-Day Early Bird Offer:</strong> Offer a small discount or 1 free PT session for early renewal.<br>` +
+                `• <strong>Personal Check-In:</strong> Reach out 3 days before expiry.<br>` +
+                `• <strong>Quarterly Upgrades:</strong> Convert monthly plans into 3-month packages.`,
+                'bot'
+            );
+        }
+
+        if (q.includes('grow') || q.includes('increase') || q.includes('reach ') || q.includes('marketing')) {
+            const targetNote = convMemory.suppliedStats.members
+                ? `Based on your current <strong>${convMemory.suppliedStats.members} members</strong>:<br>`
+                : '';
+            return appendMessage(
+                `📈 <strong>Gym Growth Strategies:</strong><br>${targetNote}` +
+                `• <strong>Bring-a-Buddy Weeks:</strong> Let active members bring 1 friend free for 3 days.<br>` +
+                `• <strong>Referral Rewards:</strong> Offer 15 free days for every converted referral.<br>` +
+                `• <strong>Win-Back Expired Members:</strong> Message past members with a zero-admission-fee comeback offer.<br>` +
+                `• <strong>Local Google Maps & Reels:</strong> Post member transformation stories weekly.`,
+                'bot'
+            );
+        }
+
+        if (q.includes('workout') || q.includes('nutrition') || q.includes('protein') || q.includes('diet') || q.includes('fitness')) {
+            return appendMessage(
+                `💪 <strong>General Fitness & Nutrition Guidance:</strong><br>` +
+                `• <strong>Consistency:</strong> 3–4 structured strength sessions per week beats random daily workouts.<br>` +
+                `• <strong>Protein:</strong> ~1.6g per kg of bodyweight supports recovery.<br>` +
+                `• <strong>Hydration & Sleep:</strong> 7–8 hours of sleep drives muscle repair.<br>` +
+                `<small><em>Note: For medical conditions or injuries, members should consult a qualified doctor.</em></small>`,
+                'bot'
+            );
+        }
+
+        return appendMessage(
+            `💡 I can help with <strong>gym growth strategies</strong>, <strong>retention tips</strong>, <strong>fee calculations</strong>, or <strong>live database queries</strong> (revenue, active members, member lookup). What would you like to check?`,
+            'bot'
+        );
+    }
+
+    // 10. WHATSAPP DISPATCH & EXISTING COMMANDS (Preserved with owner confirmation)
     function buildMessage(member, type, customText = '') {
-        if (type === 'custom') {
-            return customText.replace(/\{name\}/gi, member.name || 'Member');
-        }
-        if (type === 'expired') {
-            return `Hey ${member.name}! 💪 Your GymPilot membership expired on ${member.doe}. We miss your energy on the floor—renew today and let's get back to crushing your goals! 🔥`;
-        }
-        if (type === 'due') {
-            const dueAmt = member.due || member.balance || member.pending;
-            return `Hi ${member.name}! 👋 Friendly reminder from GymPilot: you have a pending fee balance of ₹${dueAmt}. Please clear it on your next visit. Keep crushing it! 💪`;
-        }
-        if (type === 'birthday') {
-            return `Happy Birthday ${member.name}! 🎉🎂 Wishing you strength, health, and new PRs all year round from the entire GymPilot family! 💪🔥`;
-        }
+        if (type === 'custom') return customText.replace(/\{name\}/gi, member.name || 'Member');
+        if (type === 'expired') return `Hey ${member.name}! 💪 Your GymPilot membership expired on ${member.doe}. Renew today and let's get back to crushing your goals! 🔥`;
+        if (type === 'due') return `Hi ${member.name}! 👋 Friendly reminder from GymPilot: you have a pending fee balance of ₹${member.due || member.balance || member.pending}. Please clear it on your next visit. 💪`;
+        if (type === 'birthday') return `Happy Birthday ${member.name}! 🎉🎂 Wishing you strength, health, and new PRs all year round from GymPilot! 💪🔥`;
         const dayText = member.diff === 0 ? 'today' : `in ${member.diff} day(s) (${member.doe})`;
         return `Hey ${member.name}! ⚡ Heads up—your GymPilot membership expires ${dayText}. Keep your streak alive and renew now! 🏋️‍♂️`;
     }
@@ -220,7 +585,7 @@
     function renderDispatchQueue(targets, type, titleLabel, customText = '') {
         const valid = targets.filter((m) => formatPhone(m.phone));
         if (valid.length === 0) {
-            return appendMessage(`No valid phone numbers found for <strong>${titleLabel}</strong>.`, 'bot');
+            return appendMessage(`No valid phone numbers found for <strong>${escapeHtml(titleLabel)}</strong>.`, 'bot');
         }
 
         const queueHtml = valid.map((m, idx) => {
@@ -228,16 +593,16 @@
             const msgType = m._type || type;
             const text = encodeURIComponent(buildMessage(m, msgType, customText));
             const url = `https://wa.me/${phone}?text=${text}`;
-            const badge = msgType === 'due' ? `₹${m.due}` : (m.doe || '');
+            const badge = msgType === 'due' ? `₹${escapeHtml(m.due)}` : escapeHtml(m.doe || '');
             return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-                <span><strong>${idx + 1}. ${m.name}</strong> <small style="opacity:0.75">${badge}</small></span>
+                <span><strong>${idx + 1}. ${escapeHtml(m.name)}</strong> <small style="opacity:0.75">${badge}</small></span>
                 <a href="${url}" target="_blank" class="gp-chip gp-dispatch-link" style="text-decoration:none;">📲 Send</a>
             </div>`;
         }).join('');
 
         const msg = appendMessage(
-            `🚀 <strong>${titleLabel} (${valid.length} ready):</strong><br>` +
-            `<small style="opacity:0.8">Tap <strong>📲 Send</strong> to launch pre-filled WhatsApp chats:</small>` +
+            `🚀 <strong>${escapeHtml(titleLabel)} (${valid.length} ready):</strong><br>` +
+            `<small style="opacity:0.8">Owner confirmation required—tap <strong>📲 Send</strong> per member:</small>` +
             `<div style="margin-top:8px;max-height:220px;overflow-y:auto;">${queueHtml}</div>`,
             'bot'
         );
@@ -250,187 +615,130 @@
         });
     }
 
-    // --- CORE AGENT ROUTER ---
-    async function runAgent(query) {
-        const q = query.trim().toLowerCase();
+    async function handleExistingCommand(raw) {
+        const q = raw.trim().toLowerCase();
 
-        // 1. HELP / CAPABILITIES
-        if (q === 'help' || q.includes('what can you do') || q.includes('commands')) {
+        if (q === 'help' || q === 'commands') {
             return appendMessage(
-                `🤖 <strong>PilotAI Owner Command Guide:</strong><br><br>` +
-                `• <strong>Daily Briefing:</strong> <code>"daily briefing"</code><br>` +
-                `• <strong>Member Lookup:</strong> <code>"find Rahul"</code> or <code>"status 9876543210"</code><br>` +
-                `• <strong>Renewal Alerts:</strong> <code>"scan"</code> or <code>"send alerts"</code><br>` +
-                `• <strong>Revenue & Dues:</strong> <code>"revenue report"</code> or <code>"pending dues"</code><br>` +
-                `• <strong>Birthday Wishes:</strong> <code>"birthdays"</code><br>` +
-                `• <strong>Custom Broadcast:</strong> <code>"broadcast: Gym closed tomorrow"</code><br>` +
-                `• <strong>Navigation:</strong> <code>"add member"</code>, <code>"open charts"</code>`,
+                `🤖 <strong>PilotAI Command & NLU Guide:</strong><br><br>` +
+                `• <strong>Revenue:</strong> <em>"What was my revenue last month?"</em>, <em>"November revenue"</em><br>` +
+                `• <strong>Calculations:</strong> <em>"₹1,500 × 3"</em>, <em>"15% of ₹10,000"</em><br>` +
+                `• <strong>Members:</strong> <em>"How many active members?"</em>, <em>"Show all member data"</em><br>` +
+                `• <strong>Commands:</strong> <code>daily briefing</code>, <code>find [name]</code>, <code>pending dues</code>, <code>scan</code>, <code>send alerts</code>`,
                 'bot'
             );
         }
 
-        // 2. NAVIGATION INTENTS
-        if (q.includes('analytic') || q.includes('chart') || q.includes('graph')) {
+        if (q.includes('open charts') || q.includes('analytic')) {
             setTimeout(() => { window.location.href = 'charts.html'; }, 700);
             return appendMessage('Opening <strong>Analytics & Reports</strong>... 📊', 'bot');
         }
-        if (q.includes('add') && (q.includes('member') || q.includes('new'))) {
+        if (q.includes('add member')) {
             setTimeout(() => { window.location.href = 'addform.html'; }, 700);
             return appendMessage('Opening <strong>Add Member</strong> form... ➕', 'bot');
         }
 
-        // Ensure data is available for all data-driven commands
         const list = await ensureMembersLoaded();
-        if (list.length === 0 && typeof window.supabaseClient === 'undefined') {
-            return appendMessage('Please open the <strong>Dashboard</strong> or <strong>Members</strong> page while logged in so I can access your live gym database!', 'bot');
-        }
         const stats = analyzeGymData(list);
 
-        // 3. DAILY EXECUTIVE BRIEFING
-        if (q.includes('briefing') || q.includes('summary') || q.includes('overview') || q.includes('report')) {
-            if (!q.includes('revenue')) {
-                return appendMessage(
-                    `📋 <strong>GymPilot Executive Briefing:</strong><br><br>` +
-                    `👥 <strong>Total Members:</strong> ${stats.total} (${stats.active.length} Active)<br>` +
-                    `⚡ <strong>Expiring (0–3 days):</strong> ${stats.expiringSoon.length}<br>` +
-                    `🔥 <strong>Expired:</strong> ${stats.expired.length}<br>` +
-                    `💰 <strong>Collected Revenue:</strong> ₹${stats.totalCollected.toLocaleString('en-IN')}<br>` +
-                    `⚠️ <strong>Pending Dues:</strong> ₹${stats.totalPendingAmount.toLocaleString('en-IN')} (${stats.pendingDues.length} members)<br>` +
-                    `🎂 <strong>Birthdays Today:</strong> ${stats.birthdays.length}`,
-                    'bot'
-                );
-            }
+        if (q.includes('daily briefing')) {
+            return appendMessage(
+                `📋 <strong>GymPilot Executive Briefing:</strong><br><br>` +
+                `👥 <strong>Total Members:</strong> ${stats.total} (${stats.active.length + stats.expiringSoon.length} Active)<br>` +
+                `⚡ <strong>Expiring (0–3 days):</strong> ${stats.expiringSoon.length}<br>` +
+                `🔥 <strong>Expired:</strong> ${stats.expired.length}<br>` +
+                `⚠️ <strong>Pending Dues:</strong> ₹${stats.totalPendingAmount.toLocaleString('en-IN')} (${stats.pendingDues.length} members)<br>` +
+                `🎂 <strong>Birthdays Today:</strong> ${stats.birthdays.length}`,
+                'bot'
+            );
         }
 
-        // 4. MEMBER LOOKUP
-        const searchMatch = q.match(/^(?:find|search|lookup|check|status|who is)\s+(.+)$/i);
+        const searchMatch = raw.match(/^(?:find|search|lookup|check|status|who is)\s+(.+)$/i);
         if (searchMatch) {
             const term = searchMatch[1].trim().toLowerCase();
             const matches = list.filter((m) =>
                 (m.name && m.name.toLowerCase().includes(term)) ||
-                (m.phone && String(m.phone).includes(term)) ||
-                (m.id && String(m.id).toLowerCase() === term)
+                (m.phone && String(m.phone).includes(term))
             );
-
             if (matches.length === 0) {
-                return appendMessage(`🔍 No member found matching <strong>"${searchMatch[1]}"</strong>.`, 'bot');
+                return appendMessage(`🔍 No member found matching <strong>"${escapeHtml(searchMatch[1])}"</strong>.`, 'bot');
             }
-
             const cards = matches.slice(0, 5).map((m) => {
                 const diff = getDaysLeft(m.doe);
                 const status = diff === null ? 'Unknown' : (diff < 0 ? `🔥 Expired (${Math.abs(diff)}d ago)` : `✅ Active (${diff}d left)`);
-                const phone = formatPhone(m.phone);
-                const waBtn = phone ? `<a href="https://wa.me/${phone}" target="_blank" class="gp-chip" style="text-decoration:none;margin-top:4px;display:inline-block;">💬 WhatsApp</a>` : '';
                 return `<div style="padding:8px;margin-top:6px;background:rgba(255,255,255,0.05);border-radius:6px;">
-                    <strong>${m.name}</strong> (${m.phone || 'No phone'})<br>
-                    <small>Plan: ${m.plan || m.package || 'Standard'} • Expiry: ${m.doe || 'N/A'}</small><br>
-                    <small>Status: ${status}</small><br>
-                    ${waBtn}
+                    <strong>${escapeHtml(m.name)}</strong> (${escapeHtml(m.phone || 'No phone')})<br>
+                    <small>Plan: ${escapeHtml(m.plandetails || 'Standard')} • Expiry: ${escapeHtml(m.doe || 'N/A')}</small><br>
+                    <small>Status: ${status}</small>
                 </div>`;
             }).join('');
-
             return appendMessage(`👤 <strong>Found ${matches.length} match(es):</strong>${cards}`, 'bot');
         }
 
-        // 5. REVENUE & FINANCIALS
-        if (q.includes('revenue') || q.includes('income') || q.includes('collection') || q.includes('earning')) {
-            return appendMessage(
-                `💰 <strong>Financial Snapshot:</strong><br><br>` +
-                `• <strong>Total Recorded Fees:</strong> ₹${stats.totalCollected.toLocaleString('en-IN')}<br>` +
-                `• <strong>Pending Balances:</strong> ₹${stats.totalPendingAmount.toLocaleString('en-IN')}<br>` +
-                `• <strong>Active Paying Base:</strong> ${stats.active.length} members<br><br>` +
-                `<small>Tip: Type <strong>"pending dues"</strong> to send payment reminders.</small>`,
-                'bot'
-            );
-        }
-
-        // 6. PENDING DUES / BALANCE COLLECTION
-        if (q.includes('due') || q.includes('pending') || q.includes('balance') || q.includes('unpaid')) {
-            if (stats.pendingDues.length === 0) {
-                return appendMessage('🎉 Zero pending dues! All member accounts are settled.', 'bot');
-            }
+        if (q === 'pending dues') {
+            if (stats.pendingDues.length === 0) return appendMessage('🎉 Zero pending dues!', 'bot');
             return renderDispatchQueue(stats.pendingDues, 'due', `Pending Fee Reminders (₹${stats.totalPendingAmount.toLocaleString('en-IN')})`);
         }
 
-        // 7. BIRTHDAY WISHES
-        if (q.includes('birthday') || q.includes('bday')) {
-            if (stats.birthdays.length === 0) {
-                return appendMessage('🎂 No member birthdays recorded for today.', 'bot');
-            }
+        if (q === 'birthdays') {
+            if (stats.birthdays.length === 0) return appendMessage('🎂 No member birthdays recorded for today.', 'bot');
             return renderDispatchQueue(stats.birthdays, 'birthday', 'Today\'s Birthday Wishes');
         }
 
-        // 8. CUSTOM BROADCAST
         if (q.startsWith('broadcast:') || q.startsWith('announce:')) {
-            const rawMsg = query.split(':').slice(1).join(':').trim();
-            if (!rawMsg) {
-                return appendMessage('Please provide a message after the colon. Example:<br><code>broadcast: Hey {name}, gym opens at 6 AM tomorrow!</code>', 'bot');
-            }
-            const activePool = [...stats.active, ...stats.expiringSoon];
-            return renderDispatchQueue(activePool, 'custom', 'Active Member Broadcast', rawMsg);
+            const rawMsg = raw.split(':').slice(1).join(':').trim();
+            if (!rawMsg) return appendMessage('Provide a message after the colon, e.g. <code>broadcast: Gym opens at 6 AM tomorrow!</code>', 'bot');
+            return renderDispatchQueue([...stats.active, ...stats.expiringSoon], 'custom', 'Active Member Broadcast', rawMsg);
         }
 
-        // 9. EXPIRY SCAN & WHATSAPP ALERTS
-        if (q.includes('scan') || q.includes('send') || q.includes('whatsapp') || q.includes('expir') || q.includes('alert')) {
-            if (q.includes('send alerts') || q.includes('send all')) {
-                const allDue = [
-                    ...stats.expiringSoon.map((m) => ({ ...m, _type: 'expiring' })),
-                    ...stats.expired.map((m) => ({ ...m, _type: 'expired' }))
-                ];
-                if (allDue.length === 0) {
-                    return appendMessage(`✅ Scanned ${stats.total} members—no expired or expiring-soon members right now.`, 'bot');
-                }
-                return renderDispatchQueue(allDue, 'expiring', 'Renewal Alerts');
-            }
+        if (q.includes('send alerts') || q.includes('send all')) {
+            const allDue = [
+                ...stats.expiringSoon.map((m) => ({ ...m, _type: 'expiring' })),
+                ...stats.expired.map((m) => ({ ...m, _type: 'expired' }))
+            ];
+            return renderDispatchQueue(allDue, 'expiring', 'Renewal Alerts');
+        }
 
-            if (q.includes('expiring')) {
-                return renderDispatchQueue(stats.expiringSoon, 'expiring', 'Expiring Soon Alerts');
-            }
-            if (q.includes('expired')) {
-                return renderDispatchQueue(stats.expired, 'expired', 'Expired Win-Back Alerts');
-            }
-
-            const msg = appendMessage(
+        if (q === 'scan') {
+            return appendMessage(
                 `🔍 <strong>Scan Complete (${stats.total} members):</strong><br>` +
                 `• ⚡ Expiring Soon (0–3 days): <strong>${stats.expiringSoon.length}</strong><br>` +
                 `• 🔥 Expired: <strong>${stats.expired.length}</strong><br><br>` +
-                `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
-                `<button class="gp-chip" data-action="send-expiring">⚡ Send Expiring (${stats.expiringSoon.length})</button>` +
-                `<button class="gp-chip" data-action="send-expired">🔥 Send Expired (${stats.expired.length})</button>` +
-                `</div>`,
+                `<small>Type <strong>"send alerts"</strong> to prepare the WhatsApp dispatch queue.</small>`,
                 'bot'
             );
-
-            msg.querySelectorAll('[data-action]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    if (btn.dataset.action === 'send-expiring') renderDispatchQueue(stats.expiringSoon, 'expiring', 'Expiring Soon Alerts');
-                    if (btn.dataset.action === 'send-expired') renderDispatchQueue(stats.expired, 'expired', 'Expired Win-Back Alerts');
-                });
-            });
-            return;
         }
+    }
 
-        // 10. SMART FALLBACK: CHECK IF USER TYPED JUST A MEMBER NAME
-        const directNameMatch = list.filter((m) => m.name && m.name.toLowerCase().includes(q));
-        if (directNameMatch.length > 0 && q.length >= 3) {
-            return runAgent(`find ${q}`);
+    // 11. MAIN ROUTER
+    async function runAgent(rawQuery) {
+        const intent = classifyIntent(rawQuery);
+        updateMemory(rawQuery, intent);
+
+        switch (intent) {
+            case 'UNSUPPORTED_REQUEST':
+                return appendMessage('🛡️ I cannot assist with that request. I only provide authorized gym insights, calculations, and general fitness/business guidance.', 'bot');
+            case 'CLARIFICATION_REQUIRED':
+                return appendMessage('Could you clarify what you need? For example, ask about <strong>revenue</strong>, <strong>active members</strong>, a <strong>calculation</strong>, or type <strong>"help"</strong>.', 'bot');
+            case 'CALCULATION':
+                return handleCalculation(rawQuery);
+            case 'REVENUE_QUERY':
+                return handleRevenueQuery(rawQuery);
+            case 'MEMBER_QUERY':
+                return handleMemberQuery(rawQuery);
+            case 'EXISTING_COMMAND':
+                return handleExistingCommand(rawQuery);
+            case 'GENERAL_KNOWLEDGE':
+            default:
+                return handleGeneralKnowledge(rawQuery);
         }
-
-        appendMessage(
-            `I didn't catch that command. Try:<br>` +
-            `• <strong>"daily briefing"</strong> for full gym stats<br>` +
-            `• <strong>"find [name]"</strong> to check a member<br>` +
-            `• <strong>"pending dues"</strong> to collect balances<br>` +
-            `• <strong>"help"</strong> for all commands`,
-            'bot'
-        );
     }
 
     function handleQuery(text) {
         const trimmed = text.trim();
         if (!trimmed) return;
-        appendMessage(trimmed, 'user');
-        setTimeout(() => runAgent(trimmed), 200);
+        appendMessage(escapeHtml(trimmed), 'user');
+        setTimeout(() => runAgent(trimmed), 150);
     }
 
     formEl.addEventListener('submit', (e) => {
