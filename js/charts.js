@@ -37,18 +37,18 @@ function getAnalyticsChartTheme() {
     const color = (property, fallback) => styles.getPropertyValue(property).trim() || fallback;
 
     return {
-        revenueBackground: color("--gp-chart-revenue-bg", "rgba(34, 197, 94, 0.4)"),
-        revenueBorder: color("--gp-chart-revenue-border", "#22c55e"),
-        label: color("--gp-chart-label", "#8fa896"),
-        grid: color("--gp-chart-grid", "rgba(30, 58, 39, 0.5)"),
+        revenueBackground: color("--gp-chart-revenue-bg", "rgba(69, 196, 147, 0.34)"),
+        revenueBorder: color("--gp-chart-revenue-border", "#45c493"),
+        label: color("--gp-chart-label", "#a4b9ac"),
+        grid: color("--gp-chart-grid", "rgba(107, 157, 127, 0.18)"),
         planPalette: [
-            color("--gp-chart-plan-1", "#22c55e"),
-            color("--gp-chart-plan-2", "#f59e0b"),
-            color("--gp-chart-plan-3", "#3b82f6"),
-            color("--gp-chart-plan-4", "#ef4444"),
-            color("--gp-chart-plan-5", "#a855f7")
+            color("--gp-chart-plan-1", "#45c493"),
+            color("--gp-chart-plan-2", "#a7c77d"),
+            color("--gp-chart-plan-3", "#64b9b1"),
+            color("--gp-chart-plan-4", "#d3ad68"),
+            color("--gp-chart-plan-5", "#7d9d83")
         ],
-        chartBorder: color("--gp-chart-border", "#111f15")
+        chartBorder: color("--gp-chart-border", "#102019")
     };
 }
 

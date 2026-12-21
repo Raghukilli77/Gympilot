@@ -1,0 +1,490 @@
+/* Refined emerald is the default across the app; the optional Luxe theme is unchanged. */
+body:not([data-theme="luxe"]) {
+    --green-primary: #45c493;
+    --green-hover: #62d6a5;
+    --green-dark: #143f30;
+    --bg-dark: #07130f;
+    --card-bg: rgba(15, 30, 23, 0.94);
+    --card-border: rgba(107, 157, 127, 0.22);
+    --text-main: #edf5ef;
+    --text-muted: #a4b9ac;
+    --shadow-card: 0 22px 54px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(255, 255, 255, 0.025) inset;
+    --shadow-glow: 0 0 0 1px rgba(69, 196, 147, 0.26), 0 10px 28px rgba(4, 17, 12, 0.28);
+    --gp-accent: #45c493;
+    --gp-accent-2: #78d7ae;
+    --gp-chart-revenue-bg: rgba(69, 196, 147, 0.34);
+    --gp-chart-revenue-border: #45c493;
+    --gp-chart-label: #a4b9ac;
+    --gp-chart-grid: rgba(107, 157, 127, 0.18);
+    --gp-chart-plan-1: #45c493;
+    --gp-chart-plan-2: #a7c77d;
+    --gp-chart-plan-3: #64b9b1;
+    --gp-chart-plan-4: #d3ad68;
+    --gp-chart-plan-5: #7d9d83;
+    --gp-chart-border: #102019;
+    min-height: 100vh;
+    color: var(--text-main);
+    background-color: var(--bg-dark);
+    background-image:
+        radial-gradient(ellipse at 50% -18%, rgba(39, 101, 72, 0.24), transparent 58%),
+        radial-gradient(circle at 92% 84%, rgba(35, 83, 61, 0.14), transparent 32%),
+        linear-gradient(145deg, #0b1913 0%, #07120e 56%, #0b1711 100%);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    scroll-behavior: smooth;
+}
+
+body:not([data-theme="luxe"]) ::selection {
+    color: #07130f;
+    background: #8be0b8;
+}
+
+body:not([data-theme="luxe"]) :focus-visible {
+    outline: 2px solid #78d7ae;
+    outline-offset: 3px;
+}
+
+body:not([data-theme="luxe"]) ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body:not([data-theme="luxe"]) ::-webkit-scrollbar-track {
+    background: #09150f;
+}
+
+body:not([data-theme="luxe"]) ::-webkit-scrollbar-thumb {
+    border: 2px solid #09150f;
+    border-radius: 999px;
+    background: #315d47;
+}
+
+body:not([data-theme="luxe"]) ::-webkit-scrollbar-thumb:hover {
+    background: #45a97c;
+}
+
+body:not([data-theme="luxe"]) .app-header,
+body:not([data-theme="luxe"]) .actions-section,
+body:not([data-theme="luxe"]) .search-card,
+body:not([data-theme="luxe"]) .alert-section,
+body:not([data-theme="luxe"]) #dashboardcard,
+body:not([data-theme="luxe"]) .members-section,
+body:not([data-theme="luxe"]) .payments-section,
+body:not([data-theme="luxe"]) .auth-card,
+body:not([data-theme="luxe"]) > form,
+body:not([data-theme="luxe"]) .feature-card,
+body:not([data-theme="luxe"]) .contact-section,
+body:not([data-theme="luxe"]) .video-card {
+    border-color: var(--card-border);
+    background-color: var(--card-bg);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(16px);
+}
+
+body:not([data-theme="luxe"]) .app-header,
+body:not([data-theme="luxe"]) .actions-section,
+body:not([data-theme="luxe"]) .search-card,
+body:not([data-theme="luxe"]) .alert-section,
+body:not([data-theme="luxe"]) #dashboardcard,
+body:not([data-theme="luxe"]) .members-section,
+body:not([data-theme="luxe"]) .payments-section,
+body:not([data-theme="luxe"]) .auth-card,
+body:not([data-theme="luxe"]) > form,
+body:not([data-theme="luxe"]) .feature-card,
+body:not([data-theme="luxe"]) .contact-section,
+body:not([data-theme="luxe"]) .video-card {
+    border-radius: 20px;
+}
+
+body:not([data-theme="luxe"]) .app-header,
+body:not([data-theme="luxe"]) .actions-section,
+body:not([data-theme="luxe"]) .search-card,
+body:not([data-theme="luxe"]) #dashboardcard,
+body:not([data-theme="luxe"]) .members-section,
+body:not([data-theme="luxe"]) .payments-section,
+body:not([data-theme="luxe"]) .auth-card,
+body:not([data-theme="luxe"]) > form,
+body:not([data-theme="luxe"]) .feature-card,
+body:not([data-theme="luxe"]) .contact-section {
+    border-top-color: rgba(118, 196, 151, 0.42);
+}
+
+body:not([data-theme="luxe"]) .app-header,
+body:not([data-theme="luxe"]) #dashboardcard,
+body:not([data-theme="luxe"]) .auth-card,
+body:not([data-theme="luxe"]) > form,
+body:not([data-theme="luxe"]) .feature-card,
+body:not([data-theme="luxe"]) .contact-section {
+    background-image: linear-gradient(145deg, rgba(20, 42, 31, 0.96), rgba(11, 24, 17, 0.97));
+}
+
+body:not([data-theme="luxe"]) .header-brand h1,
+body:not([data-theme="luxe"]) .auth-header h1,
+body:not([data-theme="luxe"]) #dashboard {
+    color: #e7f2e9;
+    text-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+
+body:not([data-theme="luxe"]) .header-logo,
+body:not([data-theme="luxe"]) .auth-logo,
+body:not([data-theme="luxe"]) .landing-icon {
+    filter: drop-shadow(0 5px 16px rgba(69, 196, 147, 0.2));
+}
+
+body:not([data-theme="luxe"]) .actions-section h2,
+body:not([data-theme="luxe"]) .search-card h2,
+body:not([data-theme="luxe"]) .alert-section h2,
+body:not([data-theme="luxe"]) .members-section h2,
+body:not([data-theme="luxe"]) .payments-section h3 {
+    color: #b6d7c2 !important;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+}
+
+body:not([data-theme="luxe"]) .alert-section h2 {
+    color: #e8c978 !important;
+}
+
+body:not([data-theme="luxe"]) .alert-section {
+    border-left: 3px solid #d3ad68;
+    background-image: linear-gradient(110deg, rgba(75, 62, 33, 0.32), rgba(15, 30, 23, 0.94));
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+body:not([data-theme="luxe"]) .alert-section h2 {
+    color: #e8c978;
+}
+
+body:not([data-theme="luxe"]) #messagebox {
+    color: #e7e1ca;
+}
+
+body:not([data-theme="luxe"]) .btn-action,
+body:not([data-theme="luxe"]) .btn-quick-action,
+body:not([data-theme="luxe"]) .btn-secondary,
+body:not([data-theme="luxe"]) .btn-outline,
+body:not([data-theme="luxe"]) #resetBtn,
+body:not([data-theme="luxe"]) .gp-back-btn {
+    border: 1px solid rgba(112, 169, 135, 0.28);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(23, 45, 33, 0.9), rgba(12, 27, 19, 0.96));
+    color: #d8e8dc;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.015em;
+}
+
+body:not([data-theme="luxe"]) .btn-action:hover,
+body:not([data-theme="luxe"]) .btn-quick-action:hover,
+body:not([data-theme="luxe"]) .btn-secondary:hover,
+body:not([data-theme="luxe"]) .btn-outline:hover,
+body:not([data-theme="luxe"]) #resetBtn:hover,
+body:not([data-theme="luxe"]) .gp-back-btn:hover {
+    border-color: rgba(93, 210, 157, 0.64);
+    background: #183728;
+    color: #a5e8c3;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(69, 196, 147, 0.14);
+    transform: translateY(-2px);
+}
+
+body:not([data-theme="luxe"]) .btn-primary,
+body:not([data-theme="luxe"]) .btn-primary-large,
+body:not([data-theme="luxe"]) .btn-action-primary,
+body:not([data-theme="luxe"]) #addBtn,
+body:not([data-theme="luxe"]) #updateBtn,
+body:not([data-theme="luxe"]) #confirmPaymentBtn,
+body:not([data-theme="luxe"]) .payment-modal-card .btn-primary {
+    border: 1px solid rgba(152, 230, 189, 0.32);
+    border-radius: 12px;
+    background: linear-gradient(125deg, #247c57 0%, #35a878 52%, #226c4b 100%);
+    color: #f3fbf5;
+    box-shadow: 0 10px 25px rgba(7, 42, 27, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    transition: transform 220ms ease, box-shadow 220ms ease, background-position 350ms ease;
+}
+
+body:not([data-theme="luxe"]) .btn-primary:hover,
+body:not([data-theme="luxe"]) .btn-primary-large:hover,
+body:not([data-theme="luxe"]) .btn-action-primary:hover,
+body:not([data-theme="luxe"]) #addBtn:hover,
+body:not([data-theme="luxe"]) #updateBtn:hover,
+body:not([data-theme="luxe"]) #confirmPaymentBtn:hover,
+body:not([data-theme="luxe"]) .payment-modal-card .btn-primary:hover {
+    background: linear-gradient(125deg, #2f9367 0%, #49c18a 52%, #2b8159 100%);
+    box-shadow: 0 14px 30px rgba(7, 42, 27, 0.4), 0 0 0 1px rgba(121, 219, 170, 0.16);
+    transform: translateY(-2px);
+}
+
+body:not([data-theme="luxe"]) .btn-logout {
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+body:not([data-theme="luxe"]) input:not([type="radio"]):not([type="checkbox"]),
+body:not([data-theme="luxe"]) textarea,
+body:not([data-theme="luxe"]) select,
+body:not([data-theme="luxe"]) #searchTable td,
+body:not([data-theme="luxe"]) .styled-table tbody tr td,
+body:not([data-theme="luxe"]) .payment-modal-card .member-info-preview,
+body:not([data-theme="luxe"]) .payment-modal-card input[type="number"] {
+    border-color: rgba(112, 169, 135, 0.26);
+    border-radius: 11px;
+    background-color: rgba(8, 21, 14, 0.82);
+    color: #edf5ef;
+}
+
+body:not([data-theme="luxe"]) input::placeholder,
+body:not([data-theme="luxe"]) textarea::placeholder {
+    color: #819a89;
+}
+
+body:not([data-theme="luxe"]) input:focus,
+body:not([data-theme="luxe"]) textarea:focus,
+body:not([data-theme="luxe"]) select:focus {
+    border-color: #5bc99a;
+    box-shadow: 0 0 0 3px rgba(69, 196, 147, 0.13);
+}
+
+body:not([data-theme="luxe"]) input[type="radio"],
+body:not([data-theme="luxe"]) input[type="checkbox"] {
+    accent-color: #45c493;
+}
+
+body:not([data-theme="luxe"]) .form-group label,
+body:not([data-theme="luxe"]) #memberForm fieldset > div > label,
+body:not([data-theme="luxe"]) .payment-modal-card label {
+    color: #b6d1bf;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.035em;
+}
+
+body:not([data-theme="luxe"]) .styled-table tbody tr {
+    background: transparent;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+body:not([data-theme="luxe"]) .styled-table tbody tr:hover {
+    background: transparent;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(69, 196, 147, 0.2);
+}
+
+body:not([data-theme="luxe"]) .styled-table thead th,
+body:not([data-theme="luxe"]) #searchTable th {
+    color: #a9c2b1;
+}
+
+body:not([data-theme="luxe"]) .stat-card,
+body:not([data-theme="luxe"]) #totalmembers,
+body:not([data-theme="luxe"]) #expiringsoon,
+body:not([data-theme="luxe"]) #expired {
+    border-color: rgba(112, 169, 135, 0.24);
+    border-radius: 14px;
+    background: rgba(9, 24, 16, 0.76);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+body:not([data-theme="luxe"]) .members-section,
+body:not([data-theme="luxe"]) .payments-section {
+    border: 1px solid var(--card-border);
+    background-image: linear-gradient(145deg, rgba(19, 37, 27, 0.96), rgba(11, 24, 17, 0.97));
+}
+
+body:not([data-theme="luxe"]) .payments-section {
+    background: linear-gradient(145deg, rgba(19, 37, 27, 0.96), rgba(11, 24, 17, 0.97)) !important;
+}
+
+body:not([data-theme="luxe"]) .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+    gap: 20px;
+}
+
+body:not([data-theme="luxe"]) .payment-modal-card,
+body:not([data-theme="luxe"]) .payment-modal-content,
+body:not([data-theme="luxe"]) .gp-chatbot-drawer,
+body:not([data-theme="luxe"]) .gp-loader-card {
+    border-color: rgba(112, 169, 135, 0.3);
+    border-radius: 18px;
+    background: rgba(13, 27, 19, 0.97);
+    color: var(--text-main);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 28px rgba(45, 116, 79, 0.12);
+}
+
+body:not([data-theme="luxe"]) .payment-modal-card .modal-header h3,
+body:not([data-theme="luxe"]) .payment-modal-content h2,
+body:not([data-theme="luxe"]) .gp-loader-card {
+    color: #82d6ad;
+}
+
+body:not([data-theme="luxe"]) .action-menu {
+    border-color: rgba(112, 169, 135, 0.26);
+    border-radius: 12px;
+    background: #102319;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+body:not([data-theme="luxe"]) .action-menu .menu-item {
+    color: #dce9df;
+}
+
+body:not([data-theme="luxe"]) .action-menu .menu-item:hover {
+    background: rgba(69, 196, 147, 0.12);
+}
+
+body:not([data-theme="luxe"]) .btn-dots {
+    border-color: rgba(112, 169, 135, 0.3);
+    border-radius: 9px;
+    color: #8cddb5;
+}
+
+body:not([data-theme="luxe"]) .landing-header {
+    border-color: rgba(112, 169, 135, 0.2);
+    background: rgba(9, 23, 15, 0.88);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+body:not([data-theme="luxe"]) .hero-content h1 {
+    color: #f0f7f1;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+
+body:not([data-theme="luxe"]) .badge {
+    border-color: rgba(105, 190, 145, 0.3);
+    background: rgba(45, 116, 79, 0.17);
+    color: #8bdab2;
+}
+
+body:not([data-theme="luxe"]) .feature-card:hover,
+body:not([data-theme="luxe"]) .video-card:hover {
+    border-color: rgba(96, 207, 151, 0.52);
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(69, 196, 147, 0.12);
+}
+
+body:not([data-theme="luxe"]) .landing-footer {
+    border-color: rgba(112, 169, 135, 0.18);
+}
+
+body:not([data-theme="luxe"]) .energy-spark,
+body:not([data-theme="luxe"]) .hydra-node {
+    filter: saturate(0.72);
+}
+
+body:not([data-theme="luxe"]) .hydra-node {
+    background-color: #45c493;
+    box-shadow: 0 0 12px rgba(69, 196, 147, 0.72), 0 0 24px rgba(69, 196, 147, 0.26);
+}
+
+body:not([data-theme="luxe"]) .radar-sweep {
+    background: linear-gradient(90deg, transparent, rgba(69, 196, 147, 0.72), transparent);
+    box-shadow: 0 0 18px rgba(69, 196, 147, 0.35);
+}
+
+body:not([data-theme="luxe"]) .corner-shield {
+    border-color: rgba(107, 157, 127, 0.3);
+}
+
+body:not([data-theme="luxe"]) .theme-toggle-fab {
+    border-color: rgba(118, 196, 151, 0.5);
+    background: linear-gradient(145deg, #173b2b, #0c2117);
+    color: #a6e7c2;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(69, 196, 147, 0.14);
+}
+
+body:not([data-theme="luxe"]) .theme-toggle-fab:hover {
+    border-color: #78d7ae;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 0 24px rgba(69, 196, 147, 0.22);
+}
+
+body:not([data-theme="luxe"]) .gp-chatbot-fab {
+    border-color: rgba(112, 169, 135, 0.34);
+    background: linear-gradient(135deg, rgba(28, 91, 62, 0.96), rgba(12, 47, 34, 0.98));
+    color: #e8f7ed;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), 0 0 20px rgba(69, 196, 147, 0.18);
+}
+
+body:not([data-theme="luxe"]) .gp-chatbot-fab .gp-pulse-dot {
+    background: #7de0b0;
+    box-shadow: 0 0 10px rgba(125, 224, 176, 0.68);
+}
+
+body:not([data-theme="luxe"]) .dashboard-main > section,
+body:not([data-theme="luxe"]) #dashboardcard,
+body:not([data-theme="luxe"]) .members-section,
+body:not([data-theme="luxe"]) .payments-section,
+body:not([data-theme="luxe"]) .auth-card,
+body:not([data-theme="luxe"]) > form,
+body:not([data-theme="luxe"]) .feature-card,
+body:not([data-theme="luxe"]) .contact-section {
+    animation: emeraldEnter 520ms both cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+body:not([data-theme="luxe"]) .dashboard-main > section:nth-child(2) { animation-delay: 50ms; }
+body:not([data-theme="luxe"]) .dashboard-main > section:nth-child(3) { animation-delay: 100ms; }
+body:not([data-theme="luxe"]) .dashboard-main > section:nth-child(4) { animation-delay: 150ms; }
+
+@keyframes emeraldEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+    body:not([data-theme="luxe"]):has(#themeToggleFab) {
+        padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4rem));
+    }
+
+    body:not([data-theme="luxe"]) #dashboardcard > div[style*="display: flex"] {
+        display: grid !important;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 0.65rem !important;
+    }
+
+    body:not([data-theme="luxe"]) #dashboardcard > div[style*="display: flex"] > .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    body:not([data-theme="luxe"]) .members-section {
+        overflow-x: auto;
+    }
+
+    body:not([data-theme="luxe"]) .members-section .styled-table {
+        min-width: 620px;
+    }
+
+    body:not([data-theme="luxe"]) .charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body:not([data-theme="luxe"]) .app-header,
+    body:not([data-theme="luxe"]) .actions-section,
+    body:not([data-theme="luxe"]) .search-card,
+    body:not([data-theme="luxe"]) .auth-card,
+    body:not([data-theme="luxe"]) > form,
+    body:not([data-theme="luxe"]) .contact-section {
+        border-radius: 16px;
+    }
+
+    body:not([data-theme="luxe"]) .hero-content h1 {
+        line-height: 1.18;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:not([data-theme="luxe"]) *,
+    body:not([data-theme="luxe"]) *::before,
+    body:not([data-theme="luxe"]) *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
