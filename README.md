@@ -1,167 +1,92 @@
 # 🏋️ GymPilot
 
-> A simple and modern gym management system for managing members, memberships, payments, expiry dates, and WhatsApp reminders.
+A modern gym management system for tracking members, memberships, payments, expiry dates, WhatsApp reminders, and AI-assisted operations.
 
----
-view live:https://gympilotx.vercel.app/
-## 📌 About The Project
+**Live Demo:** https://gympilotx.vercel.app/
 
-GymPilot is a full-stack web application designed to help gym owners manage their daily gym operations from a single dashboard.
+## Overview
 
-Instead of maintaining member details, payment records, and membership expiry information manually, GymPilot provides a centralized system to manage everything digitally.
+GymPilot helps gym owners manage day-to-day operations from one dashboard. It replaces notebooks and spreadsheets with centralized member records, payment history, membership renewals, and automated WhatsApp reminders.
 
-The project started as a basic HTML, CSS, and JavaScript application and was later upgraded with Supabase for authentication, PostgreSQL database storage, Row Level Security, and real-time data handling.
+## Features
 
----
+### Member Management
 
-## 🎯 Problem Statement
+- Add, edit, search, view, and delete members
+- Track joining date and membership expiry date
+- Check active, expiring, and expired memberships
 
-Many small gyms still manage their members using notebooks, spreadsheets, and manual WhatsApp messages.
+### Dashboard
 
-This can make it difficult to:
+- View total, active, expiring, and expired members
+- Quickly access member and payment actions
 
-- Track all gym members
-- Know which memberships are active
-- Identify expired memberships
-- Track payment history
-- Manage renewals
-- Remind members before their membership expires
+### Payment Management
 
-GymPilot aims to simplify these tasks through one web application.
+- Record complete or partial payments
+- Track payment history and payment dates
+- Store plan details with each payment
+- Support initial payments and separate payment workflows
 
----
+### Membership Renewal
 
-## ✨ Features
+- Extend memberships when recording payments
+- Automatically calculate renewed expiry dates
+- Handle renewals for expired memberships
 
-### 👤 Member Management
-
-- Add new members
-- Edit member information
-- Delete members
-- Search members
-- View member details
-- Track joining date
-- Track membership expiry date
-- Track membership status
-
-### 📊 Dashboard
-
-- Total members
-- Active members
-- Expiring memberships
-- Expired memberships
-- Quick access to important actions
-
-### 💰 Payment Management
-
-- Record member payments
-- Optional initial payment while adding a member
-- Separate payment workflow
-- Payment history for each member
-- Track total payments
-- Support partial payments
-- Record payment date
-- Store plan details with payment records
-
-### 🔄 Membership Renewal
-
-- Extend membership while recording a payment
-- Automatically calculate the new expiry date
-- Handle renewal of expired memberships
-- Keep payment records separate from member information
-
-### 📱 WhatsApp Reminders
+### WhatsApp Reminders
 
 - Identify memberships approaching expiry
 - Send WhatsApp reminders
-- Prevent repeated reminders using reminder tracking
-- WhatsApp automation through WAHA
+- Track sent reminders to avoid repeated notifications
+- Use WAHA for WhatsApp automation
 
-### 🔐 Authentication & Security
+### PilotAI Chatbot
 
-- User signup and login
-- Supabase Authentication
-- User-specific data
-- PostgreSQL Row Level Security (RLS)
-- Gym owner based data isolation
+- Reset chat history to start a new conversation
+- View a responsive chatbot experience across the dashboard
 
-### ⚡ Realtime Data
+### Authentication and Security
 
-- Supabase Realtime integration
-- Database changes can be reflected in the application without manually refreshing the page
+- User signup and login with Supabase Authentication
+- PostgreSQL Row Level Security for gym-owner data isolation
+- User-specific data access
 
----
+### Realtime Updates
 
-## 🛠️ Technologies Used
+- Supabase Realtime integration keeps database changes synchronized
 
-### Frontend
+## Technology Stack
 
-- HTML5
-- CSS3
-- JavaScript
+- **Frontend:** HTML5, CSS3, JavaScript
+- **Backend:** Supabase, PostgreSQL
+- **Authentication:** Supabase Auth
+- **Security:** PostgreSQL Row Level Security
+- **Automation:** WAHA, WhatsApp
+- **Deployment:** Vercel, Supabase, Render
 
-### Backend / Database
-
-- Supabase
-- PostgreSQL
-- Supabase Authentication
-- Supabase Row Level Security
-- Supabase Realtime
-
-### Automation
-
-- WAHA
-- WhatsApp
-
-### Deployment
-
-- Static web hosting
-- Supabase backend
-- Render for WAHA hosting/testing
-
----
-
-## 🏗️ System Architecture
+## System Architecture
 
 ```text
-                    Gym Owner
-                       │
-                       ▼
-                ┌──────────────┐
-                │   GymPilot   │
-                │ HTML/CSS/JS  │
-                └──────┬───────┘
-                       │
-                       ▼
-              ┌─────────────────┐
-              │ Supabase Auth   │
-              └────────┬────────┘
-                       │
-                       ▼
-              ┌─────────────────┐
-              │   PostgreSQL    │
-              │    Database     │
-              └────────┬────────┘
-                       │
-                       ▼
-              ┌─────────────────┐
-              │       RLS       │
-              │ Data Isolation  │
-              └─────────────────┘
+Gym Owner
+    |
+    v
+GymPilot Web Application
+    |
+    v
+Supabase Authentication
+    |
+    v
+PostgreSQL Database
+    |
+    v
+Row Level Security
+```
 
+## Getting Started
 
-          Membership Reminder Flow
-
-              GymPilot
-                  │
-                  ▼
-          Expiry Detection
-                  │
-                  ▼
-                WAHA
-                  │
-                  ▼
-              WhatsApp
-                  │
-                  ▼
-               Member
+1. Open the live demo at https://gympilotx.vercel.app/
+2. Create an account or log in.
+3. Add gym members and membership plans.
+4. Record payments and monitor membership expiry dates.
+5. Use WhatsApp reminders to contact members.
