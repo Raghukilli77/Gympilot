@@ -14,6 +14,15 @@
     <link rel="stylesheet" href="./css/emerald-theme.css">
 </head>
 <body class="mainbody">
+    <script>
+        try {
+            if (localStorage.getItem('gympilot-theme') === 'luxe') {
+                document.body.dataset.theme = 'luxe';
+            }
+        } catch (error) {
+            console.warn('GymPilot could not read the saved theme preference.', error);
+        }
+    </script>
     <div class="hydra-node"></div>
     <div class="hydra-node"></div>
     <div class="hydra-node"></div>

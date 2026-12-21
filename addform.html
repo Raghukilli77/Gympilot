@@ -11,6 +11,15 @@
         <link rel="stylesheet" href="./css/emerald-theme.css">
 </head>
     <body>
+    <script>
+        try {
+            if (localStorage.getItem('gympilot-theme') === 'luxe') {
+                document.body.dataset.theme = 'luxe';
+            }
+        } catch (error) {
+            console.warn('GymPilot could not read the saved theme preference.', error);
+        }
+    </script>
     <button class="gp-back-btn" onclick="history.length > 1 ? history.back() : location.href='dashboard.html'">← Dashboard</button>
         
     <form id="memberForm">
