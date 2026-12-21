@@ -14,6 +14,15 @@
         <link rel="stylesheet" href="./css/emerald-theme.css">
 </head>
     <body>
+  <script>
+    try {
+      if (localStorage.getItem('gympilot-theme') === 'luxe') {
+        document.body.dataset.theme = 'luxe';
+      }
+    } catch (error) {
+      console.warn('GymPilot could not read the saved theme preference.', error);
+    }
+  </script>
   <a href="dashboard.html" class="btn-secondary" style="text-decoration: none; font-size: 0.85rem; padding: 8px 16px;">
             ← Back to Dashboard
         </a>        <!-- Radar Sweep Line -->

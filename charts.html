@@ -16,6 +16,15 @@
     <link rel="stylesheet" href="./css/emerald-theme.css">
 </head>
 <body>
+    <script>
+        try {
+            if (localStorage.getItem('gympilot-theme') === 'luxe') {
+                document.body.dataset.theme = 'luxe';
+            }
+        } catch (error) {
+            console.warn('GymPilot could not read the saved theme preference.', error);
+        }
+    </script>
     <!-- HUD Scan Animations -->
     <div class="radar-sweep"></div>
     <div class="corner-shield shield-tl"></div>
