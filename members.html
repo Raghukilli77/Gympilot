@@ -10,6 +10,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="./css/members.css">
         <link rel="stylesheet" href="./css/chatbot.css">
+        <link rel="stylesheet" href="./css/premium-theme.css">
 </head>
     <body>
   <a href="dashboard.html" class="btn-secondary" style="text-decoration: none; font-size: 0.85rem; padding: 8px 16px;">
@@ -130,6 +131,11 @@
             </div>
         </div>
 
+        <button id="themeToggleFab" class="theme-toggle-fab" type="button" aria-pressed="false" aria-label="Switch to Luxe theme" title="Switch to Luxe theme">
+            <span class="theme-toggle-icon" aria-hidden="true">✦</span>
+            <span class="theme-toggle-label">Luxe theme</span>
+        </button>
+
         <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script src="./js/supabaseClient.js"></script>
@@ -140,5 +146,6 @@
         <script src="./js/members.js"></script>
         <script src="./js/globalAlert.js"></script>
         <script src="./js/chatbot.js" defer></script>
+        <script src="./js/themeToggle.js" defer></script>
 </body>
 </html>
