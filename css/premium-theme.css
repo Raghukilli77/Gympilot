@@ -362,6 +362,109 @@ body[data-theme="luxe"] .payments-section {
 
 body[data-theme="luxe"] .payments-section { animation-delay: 80ms; }
 
+body[data-theme="luxe"] .payments-section {
+    background: linear-gradient(145deg, rgba(31, 31, 34, 0.97), rgba(17, 18, 21, 0.97)) !important;
+}
+
+body[data-theme="luxe"] .payments-section #paymentPanelHeader {
+    color: #efd18c !important;
+}
+
+body[data-theme="luxe"] .payments-section #paymentPanelSub {
+    color: #c1b59d !important;
+}
+
+body[data-theme="luxe"] .styled-table thead th {
+    color: #c9b88f;
+}
+
+body[data-theme="luxe"] .styled-table tbody td {
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] .styled-table tbody tr td {
+    background-color: #151518;
+}
+
+body[data-theme="luxe"] .styled-table tbody tr:hover td {
+    background-color: #28241d;
+}
+
+body[data-theme="luxe"] .action-menu {
+    background-color: #171719;
+    border-color: rgba(197, 161, 91, 0.36);
+}
+
+body[data-theme="luxe"] .action-menu .menu-item {
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] .action-menu .menu-item:hover {
+    background-color: rgba(211, 173, 104, 0.16);
+}
+
+body[data-theme="luxe"] .btn-dots {
+    background-color: rgba(211, 173, 104, 0.1);
+    border-color: rgba(197, 161, 91, 0.36);
+    color: #e0bd75;
+}
+
+body[data-theme="luxe"] .btn-dots:hover {
+    background-color: rgba(211, 173, 104, 0.24);
+    border-color: #d3ad68;
+    color: #fff4d9;
+    box-shadow: 0 0 12px rgba(211, 173, 104, 0.3);
+}
+
+body[data-theme="luxe"] .payment-modal-card {
+    background-color: #171719;
+    border-color: rgba(197, 161, 91, 0.5);
+}
+
+body[data-theme="luxe"] .payment-modal-card .modal-header {
+    border-bottom-color: rgba(197, 161, 91, 0.22);
+}
+
+body[data-theme="luxe"] .payment-modal-card .member-info-preview {
+    background-color: #101114;
+    border-color: rgba(197, 161, 91, 0.28);
+}
+
+body[data-theme="luxe"] .payment-modal-card .member-info-preview p,
+body[data-theme="luxe"] .payment-modal-card .new-expiry-preview {
+    color: #c1b59d;
+}
+
+body[data-theme="luxe"] .payment-modal-card input[type="number"] {
+    border-color: rgba(197, 161, 91, 0.3);
+}
+
+body[data-theme="luxe"] .payment-modal-card input[type="number"]:focus {
+    border-color: #d3ad68;
+    box-shadow: 0 0 16px rgba(211, 173, 104, 0.22);
+}
+
+body[data-theme="luxe"] .payment-modal-card .modal-actions {
+    border-top-color: rgba(197, 161, 91, 0.22);
+}
+
+body[data-theme="luxe"] .payment-modal-card .modal-actions .btn-secondary {
+    color: #d7c6a3;
+}
+
+body[data-theme="luxe"] .payment-modal-card .modal-actions .btn-primary {
+    background: linear-gradient(110deg, #a77a37, #e1bf76 48%, #9a6d30);
+    color: #17130c;
+}
+
+body[data-theme="luxe"] .status-ribbon.active {
+    background-color: #b58a48;
+}
+
+body[data-theme="luxe"] .btn-secondary:hover {
+    color: #17130c !important;
+}
+
 @keyframes luxeShieldPulse {
     0%, 100% { border-color: rgba(197, 161, 91, 0.28); box-shadow: none; }
     50% { border-color: #d3ad68; box-shadow: 0 0 12px rgba(211, 173, 104, 0.24); }
