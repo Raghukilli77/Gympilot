@@ -1,4 +1,9 @@
+let revenueChart;
+let planChart;
+
 document.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("gympilot-theme-change", updateAnalyticsChartTheme);
+
     // 1. Verify User Session
     const { data: userData, error: userError } = await supabaseClient.auth.getUser();
     if (userError || !userData.user) {
@@ -27,6 +32,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 });
 
+function getAnalyticsChartTheme() {
+    const styles = getComputedStyle(document.body);
+    const color = (property, fallback) => styles.getPropertyValue(property).trim() || fallback;
+
+    return {
+        revenueBackground: color("--gp-chart-revenue-bg", "rgba(34, 197, 94, 0.4)"),
+        revenueBorder: color("--gp-chart-revenue-border", "#22c55e"),
+        label: color("--gp-chart-label", "#8fa896"),
+        grid: color("--gp-chart-grid", "rgba(30, 58, 39, 0.5)"),
+        planPalette: [
+            color("--gp-chart-plan-1", "#22c55e"),
+            color("--gp-chart-plan-2", "#f59e0b"),
+            color("--gp-chart-plan-3", "#3b82f6"),
+            color("--gp-chart-plan-4", "#ef4444"),
+            color("--gp-chart-plan-5", "#a855f7")
+        ],
+        chartBorder: color("--gp-chart-border", "#111f15")
+    };
+}
+
+function updateAnalyticsChartTheme() {
+    const theme = getAnalyticsChartTheme();
+
+    if (revenueChart) {
+        revenueChart.data.datasets[0].backgroundColor = theme.revenueBackground;
+        revenueChart.data.datasets[0].borderColor = theme.revenueBorder;
+        revenueChart.options.plugins.legend.labels.color = theme.label;
+        revenueChart.options.scales.x.ticks.color = theme.label;
+        revenueChart.options.scales.x.grid.color = theme.grid;
+        revenueChart.options.scales.y.ticks.color = theme.label;
+        revenueChart.options.scales.y.grid.color = theme.grid;
+        revenueChart.update();
+    }
+
+    if (planChart) {
+        planChart.data.datasets[0].backgroundColor = theme.planPalette;
+        planChart.data.datasets[0].borderColor = theme.chartBorder;
+        planChart.options.plugins.legend.labels.color = theme.label;
+        planChart.update();
+    }
+}
+
 // Render Revenue Bar/Line Chart
 function renderRevenueChart(payments) {
     const monthlyData = {};
@@ -41,15 +88,16 @@ function renderRevenueChart(payments) {
     const amounts = Object.values(monthlyData);
 
     const ctx = document.getElementById("revenueChart").getContext("2d");
-    new Chart(ctx, {
+    const theme = getAnalyticsChartTheme();
+    revenueChart = new Chart(ctx, {
         type: "bar",
         data: {
             labels: labels,
             datasets: [{
                 label: "Revenue (₹)",
                 data: amounts,
-                backgroundColor: "rgba(34, 197, 94, 0.4)",
-                borderColor: "#22c55e",
+                backgroundColor: theme.revenueBackground,
+                borderColor: theme.revenueBorder,
                 borderWidth: 2,
                 borderRadius: 6
             }]
@@ -58,11 +106,11 @@ function renderRevenueChart(payments) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { labels: { color: "#8fa896", font: { family: "Poppins" } } }
+                legend: { labels: { color: theme.label, font: { family: "Poppins" } } }
             },
             scales: {
-                x: { ticks: { color: "#8fa896" }, grid: { color: "rgba(30, 58, 39, 0.5)" } },
-                y: { ticks: { color: "#8fa896" }, grid: { color: "rgba(30, 58, 39, 0.5)" } }
+                x: { ticks: { color: theme.label }, grid: { color: theme.grid } },
+                y: { ticks: { color: theme.label }, grid: { color: theme.grid } }
             }
         }
     });
@@ -81,14 +129,15 @@ function renderPlanChart(members) {
     const counts = Object.values(planCounts);
 
     const ctx = document.getElementById("planChart").getContext("2d");
-    new Chart(ctx, {
+    const theme = getAnalyticsChartTheme();
+    planChart = new Chart(ctx, {
         type: "doughnut",
         data: {
             labels: labels,
             datasets: [{
                 data: counts,
-                backgroundColor: ["#22c55e", "#f59e0b", "#3b82f6", "#ef4444", "#a855f7"],
-                borderColor: "#111f15",
+                backgroundColor: theme.planPalette,
+                borderColor: theme.chartBorder,
                 borderWidth: 2
             }]
         },
@@ -98,7 +147,7 @@ function renderPlanChart(members) {
             plugins: {
                 legend: {
                     position: "bottom",
-                    labels: { color: "#8fa896", font: { family: "Poppins" } }
+                    labels: { color: theme.label, font: { family: "Poppins" } }
                 }
             }
         }

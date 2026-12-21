@@ -198,6 +198,175 @@ body[data-theme="luxe"] .gp-chatbot-header {
     background: linear-gradient(90deg, rgba(151, 111, 49, 0.3), rgba(91, 73, 43, 0.12));
 }
 
+body[data-theme="luxe"] {
+    --gp-chart-revenue-bg: rgba(211, 173, 104, 0.42);
+    --gp-chart-revenue-border: #d3ad68;
+    --gp-chart-label: #c1b59d;
+    --gp-chart-grid: rgba(197, 161, 91, 0.22);
+    --gp-chart-plan-1: #d3ad68;
+    --gp-chart-plan-2: #a98246;
+    --gp-chart-plan-3: #ead7ad;
+    --gp-chart-plan-4: #805c37;
+    --gp-chart-plan-5: #b98570;
+    --gp-chart-border: #19191b;
+}
+
+body[data-theme="luxe"]:not(.mainbody) {
+    background-color: #0c0d10;
+    background-image:
+        radial-gradient(ellipse at 50% -18%, rgba(128, 94, 43, 0.28), transparent 58%),
+        radial-gradient(circle at 90% 80%, rgba(71, 57, 34, 0.17), transparent 34%),
+        linear-gradient(145deg, #101114 0%, #0b0c0f 58%, #13120f 100%);
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] #memberForm,
+body[data-theme="luxe"] #dashboardcard,
+body[data-theme="luxe"] .members-section,
+body[data-theme="luxe"] .payments-section {
+    border-color: rgba(197, 161, 91, 0.38);
+    background: linear-gradient(145deg, rgba(31, 31, 34, 0.97), rgba(17, 18, 21, 0.97));
+    color: #f5f0e5;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), 0 0 28px rgba(197, 161, 91, 0.08);
+}
+
+body[data-theme="luxe"] #memberForm::before,
+body[data-theme="luxe"] #dashboardcard::before {
+    background: linear-gradient(90deg, #705026, #d3ad68, #f3d89a, #d3ad68, #705026);
+}
+
+body[data-theme="luxe"] #memberForm legend,
+body[data-theme="luxe"] #dashboard,
+body[data-theme="luxe"] .members-section h2,
+body[data-theme="luxe"] .payments-section h3 {
+    color: #efd18c !important;
+    text-shadow: 0 0 20px rgba(211, 173, 104, 0.2);
+}
+
+body[data-theme="luxe"] #memberForm fieldset > div > label,
+body[data-theme="luxe"] #memberForm .payment-modal-content label {
+    color: #c1b59d;
+}
+
+body[data-theme="luxe"] #memberForm input[type="text"],
+body[data-theme="luxe"] #memberForm input[type="tel"],
+body[data-theme="luxe"] #memberForm input[type="date"],
+body[data-theme="luxe"] #memberForm input[type="number"],
+body[data-theme="luxe"] #memberForm fieldset > div:has(input[type="radio"]),
+body[data-theme="luxe"] #memberForm .payment-modal-content {
+    border-color: rgba(197, 161, 91, 0.3);
+    background-color: rgba(11, 12, 14, 0.86);
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] #memberForm input:focus {
+    border-color: #d3ad68;
+    box-shadow: 0 0 18px rgba(211, 173, 104, 0.24);
+}
+
+body[data-theme="luxe"] #memberForm input[type="radio"] {
+    accent-color: #d3ad68;
+}
+
+body[data-theme="luxe"] #memberForm input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.82) sepia(0.45) saturate(1.3);
+}
+
+body[data-theme="luxe"] #addBtn,
+body[data-theme="luxe"] #updateBtn,
+body[data-theme="luxe"] #confirmPaymentBtn {
+    background: linear-gradient(110deg, #a77a37, #e1bf76 48%, #9a6d30);
+    color: #17130c;
+    box-shadow: 0 8px 26px rgba(174, 132, 61, 0.24);
+}
+
+body[data-theme="luxe"] #addBtn:hover,
+body[data-theme="luxe"] #updateBtn:hover,
+body[data-theme="luxe"] #confirmPaymentBtn:hover {
+    background: linear-gradient(110deg, #c59b55, #f3d89a 48%, #b58a48);
+}
+
+body[data-theme="luxe"] #resetBtn,
+body[data-theme="luxe"] #cancelPaymentBtn {
+    border-color: rgba(197, 161, 91, 0.38);
+    color: #d4c6a9;
+}
+
+body[data-theme="luxe"] #memberForm .payment-modal-content p {
+    color: #c1b59d;
+}
+
+body[data-theme="luxe"] .stat-card,
+body[data-theme="luxe"] #totalmembers,
+body[data-theme="luxe"] #expiringsoon,
+body[data-theme="luxe"] #expired {
+    background: rgba(14, 14, 16, 0.78);
+    border-color: rgba(197, 161, 91, 0.3);
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] .styled-table tbody tr,
+body[data-theme="luxe"] .payment-modal-card {
+    background-color: #151518;
+    border-color: rgba(197, 161, 91, 0.34);
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] .styled-table tbody tr:hover {
+    background-color: #28241d;
+    box-shadow: 0 0 18px rgba(211, 173, 104, 0.14);
+}
+
+body[data-theme="luxe"] .payment-modal-card .modal-header h3,
+body[data-theme="luxe"] .payment-modal-card .member-info-preview span,
+body[data-theme="luxe"] .payment-modal-card .new-expiry-preview strong {
+    color: #e0bd75;
+}
+
+body[data-theme="luxe"] .payment-modal-card .member-info-preview,
+body[data-theme="luxe"] .payment-modal-card input[type="number"],
+body[data-theme="luxe"] .payment-modal-card .radio-group {
+    background-color: #101114;
+    border-color: rgba(197, 161, 91, 0.28);
+    color: #f5f0e5;
+}
+
+body[data-theme="luxe"] .payment-modal-card .btn-primary,
+body[data-theme="luxe"] .btn-secondary:hover {
+    background: linear-gradient(110deg, #a77a37, #e1bf76 48%, #9a6d30);
+    border-color: #d3ad68;
+    color: #17130c;
+}
+
+body[data-theme="luxe"] .btn-secondary {
+    border-color: rgba(197, 161, 91, 0.36);
+    color: #d7c6a3;
+}
+
+body[data-theme="luxe"] .radar-sweep {
+    background: linear-gradient(90deg, transparent 0%, #d3ad68 50%, transparent 100%);
+    box-shadow: 0 0 20px #d3ad68, 0 0 40px #efd18c;
+}
+
+body[data-theme="luxe"] .corner-shield {
+    border-color: rgba(197, 161, 91, 0.38);
+    animation-name: luxeShieldPulse;
+}
+
+body[data-theme="luxe"] #memberForm,
+body[data-theme="luxe"] #dashboardcard,
+body[data-theme="luxe"] .members-section,
+body[data-theme="luxe"] .payments-section {
+    animation: luxeRise 650ms both cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+body[data-theme="luxe"] .payments-section { animation-delay: 80ms; }
+
+@keyframes luxeShieldPulse {
+    0%, 100% { border-color: rgba(197, 161, 91, 0.28); box-shadow: none; }
+    50% { border-color: #d3ad68; box-shadow: 0 0 12px rgba(211, 173, 104, 0.24); }
+}
+
 @keyframes luxeRise {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
@@ -228,7 +397,13 @@ body[data-theme="luxe"] .gp-chatbot-header {
     }
 
     body[data-theme="luxe"] .dashboard-main > section,
-    body[data-theme="luxe"] .hydra-node {
+    body[data-theme="luxe"] .hydra-node,
+    body[data-theme="luxe"] .radar-sweep,
+    body[data-theme="luxe"] .corner-shield,
+    body[data-theme="luxe"] #memberForm,
+    body[data-theme="luxe"] #dashboardcard,
+    body[data-theme="luxe"] .members-section,
+    body[data-theme="luxe"] .payments-section {
         animation: none;
     }
 }

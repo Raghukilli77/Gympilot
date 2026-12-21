@@ -12,6 +12,7 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="./css/chatbot.css">
+    <link rel="stylesheet" href="./css/premium-theme.css">
 </head>
 <body>
     <!-- HUD Scan Animations -->
@@ -49,11 +50,17 @@
 
     </div>
 
+    <button id="themeToggleFab" class="theme-toggle-fab" type="button" aria-pressed="false" aria-label="Switch to Luxe theme" title="Switch to Luxe theme">
+        <span class="theme-toggle-icon" aria-hidden="true">✦</span>
+        <span class="theme-toggle-label">Luxe theme</span>
+    </button>
+
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./js/supabaseClient.js"></script>
     <script src="./js/authGuard.js" defer></script>
     <script src="./js/charts.js"></script>
     <script src="./js/chatbot.js" defer></script>
+    <script src="./js/themeToggle.js" defer></script>
 </body>
 </html>

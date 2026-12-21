@@ -24,6 +24,9 @@
         button.setAttribute('title', isLuxe ? 'Switch to original theme' : 'Switch to Luxe theme');
         label.textContent = isLuxe ? 'Original theme' : 'Luxe theme';
         icon.textContent = isLuxe ? '◈' : '✦';
+        window.dispatchEvent(new CustomEvent('gympilot-theme-change', {
+            detail: { theme: currentTheme }
+        }));
     };
 
     renderTheme();
